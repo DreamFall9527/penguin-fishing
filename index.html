@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>企鹅垂钓大师</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .fish-float { animation: float 3s ease-in-out infinite; }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .fishing { animation: fishing-move 2s ease-in-out infinite; transform-origin: bottom center; }
+        @keyframes fishing-move {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+        
+        .progress-bar { transition: width 0.1s linear; }
+        
+        .bubble {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            animation: bubble-rise 4s ease-in infinite;
+        }
+        @keyframes bubble-rise {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(-100px) scale(1); opacity: 0; }
+        }
+        
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .aquarium-tank {
+            background: linear-gradient(180deg, rgba(0,150,255,0.2) 0%, rgba(0,50,100,0.8) 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .swimming-fish {
+            position: absolute;
+            animation: swim-across 15s linear infinite;
+        }
+        @keyframes swim-across {
+            from { left: -50px; }
+            to { left: 100%; }
+        }
+        
+        .logo-penguin { animation: penguin-waddle 3s ease-in-out infinite; transform-origin: bottom center; }
+        @keyframes penguin-waddle {
+            0%, 100% { transform: rotate(-3deg); }
+            50% { transform: rotate(3deg); }
+        }
+        
+        .logo-wave { animation: wave-motion 2s ease-in-out infinite; }
+        @keyframes wave-motion {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(5px); }
+        }
+        
+        .logo-bubble { animation: logo-bubble-rise 3s ease-in-out infinite; }
+        @keyframes logo-bubble-rise {
+            0%, 100% { transform: translateY(0) scale(1); opacity: 0.6; }
+            50% { transform: translateY(-10px) scale(1.2); opacity: 1; }
+        }
+        
+        .hidden-section { display: none; }
+        .active-section { display: block; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        .tab-active {
+            background: rgba(255,255,255,0.2);
+            border-bottom: 3px solid #fbbf24;
+        }
+    </style>
+</head>
+<body class="text-white">
+    <div id="bubbles-container" class="fixed inset-0 pointer-events-none overflow-hidden"></div>
+
+    <nav class="glass-panel fixed top-0 w-full z-50 px-4 py-3 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+            <div class="w-12 h-12">
+                <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-lg" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="50" cy="50" r="48" fill="url(#oceanGradient)" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+                    <defs>
+                        <linearGradient id="oceanGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" style="stop-color:#4FC3F7;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#0288D1;stop-opacity:1" />
+                        </linearGradient>
+                    </defs>
+                    <path class="logo-wave" d="M 10 70 Q 25 60, 40 70 T 70 70 T 90 70" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="3" stroke-linecap="round"/>
+                    <g class="logo-penguin">
+                        <ellipse cx="50" cy="55" rx="22" ry="28" fill="#37474F"/>
+                        <ellipse cx="50" cy="60" rx="14" ry="18" fill="white"/>
+                        <circle cx="44" cy="48" r="5" fill="white"/>
+                        <circle cx="56" cy="48" r="5" fill="white"/>
+                        <circle cx="44" cy="48" r="2.5" fill="#263238"/>
+                        <circle cx="56" cy="48" r="2.5" fill="#263238"/>
+                        <path d="M 47 52 L 53 52 L 50 57 Z" fill="#FF9800"/>
+                        <ellipse cx="38" cy="52" rx="3" ry="2" fill="#FFAB91" opacity="0.6"/>
+                        <ellipse cx="62" cy="52" rx="3" ry="2" fill="#FFAB91" opacity="0.6"/>
+                        <path d="M 42 82 L 38 88 L 46 88 Z" fill="#FF9800"/>
+                        <path d="M 58 82 L 54 88 L 62 88 Z" fill="#FF9800"/>
+                    </g>
+                    <circle class="logo-bubble" cx="25" cy="40" r="3" fill="rgba(255,255,255,0.6)"/>
+                    <circle class="logo-bubble" cx="20" cy="30" r="2" fill="rgba(255,255,255,0.5)" style="animation-delay: 1s"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="font-bold text-lg text-cyan-100">企鹅垂钓</h1>
+                <p class="text-xs opacity-70">上次: <span id="last-play">首次游玩</span></p>
+            </div>
+        </div>
+        <div class="flex gap-4 text-sm font-bold">
+            <div class="flex items-center gap-1 bg-yellow-500/20 px-3 py-1 rounded-full border border-yellow-500/30">
+                <span>🐟</span><span id="drying-count">0</span>
+            </div>
+            <div class="flex items-center gap-1 bg-blue-500/20 px-3 py-1 rounded-full border border-blue-500/30">
+                <span>📦</span><span id="fish-count">0</span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-4 pt-24 pb-24 max-w-4xl">
+        <div class="flex justify-center gap-2 mb-6 sticky top-20 z-40 bg-black/20 p-2 rounded-xl backdrop-blur-md">
+            <button onclick="showTab('fishing')" id="tab-fishing" class="tab-active px-4 py-2 rounded-lg transition-all hover:bg-white/10">🎣 钓鱼</button>
+            <button onclick="showTab('aquarium')" id="tab-aquarium" class="px-4 py-2 rounded-lg transition-all hover:bg-white/10">🐠 水族馆</button>
+            <button onclick="showTab('shop')" id="tab-shop" class="px-4 py-2 rounded-lg transition-all hover:bg-white/10">🏪 兑换</button>
+            <button onclick="showTab('rank')" id="tab-rank" class="px-4 py-2 rounded-lg transition-all hover:bg-white/10">🏆 排行</button>
+        </div>
+
+        <section id="sec-fishing" class="active-section">
+            <div class="grid md:grid-cols-2 gap-4 mb-6">
+                <div onclick="selectWater('fresh')" id="fresh-water" class="cursor-pointer glass-panel rounded-2xl p-6 border-2 border-transparent hover:border-blue-400 transition-all">
+                    <div class="text-4xl mb-2">🏞️</div>
+                    <h3 class="text-xl font-bold">淡水区域</h3>
+                    <p class="text-sm opacity-70">鲫鱼、鲤鱼、草鱼等</p>
+                </div>
+                <div onclick="selectWater('salt')" id="salt-water" class="cursor-pointer glass-panel rounded-2xl p-6 border-2 border-transparent hover:border-cyan-400 transition-all">
+                    <div class="text-4xl mb-2">🌊</div>
+                    <h3 class="text-xl font-bold">海水区域</h3>
+                    <p class="text-sm opacity-70">小丑鱼、金枪鱼、鲨鱼等</p>
+                </div>
+            </div>
+
+            <div class="glass-panel rounded-3xl p-8 text-center relative min-h-[400px] flex flex-col items-center justify-center">
+                <div id="status" class="text-2xl font-bold mb-4">请选择钓鱼区域</div>
+                
+                <div id="rod-box" class="hidden mb-6">
+                    <div class="text-6xl fishing">🎣</div>
+                    <div class="mt-4 text-lg" id="fishing-text">等待鱼儿上钩...</div>
+                    <div class="w-64 h-4 bg-gray-700 rounded-full mt-4 overflow-hidden mx-auto">
+                        <div id="progress" class="h-full bg-gradient-to-r from-blue-400 to-cyan-400 progress-bar" style="width: 0%"></div>
+                    </div>
+                    <div class="mt-2 text-sm opacity-70 font-mono" id="timer">0.0秒</div>
+                </div>
+
+                <button id="start-btn" onclick="startFish()" disabled class="hidden bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white font-bold py-4 px-12 rounded-full text-xl shadow-lg transform transition hover:scale-105 disabled:opacity-50">
+                    开始钓鱼
+                </button>
+
+                <div id="result" class="hidden mt-6 p-6 bg-white/10 rounded-2xl border border-white/20 max-w-sm w-full">
+                    <div class="text-5xl mb-3 fish-float" id="caught-emoji">🐟</div>
+                    <h3 class="text-2xl font-bold mb-2 text-cyan-100" id="caught-name">鲫鱼</h3>
+                    <p class="text-sm opacity-80 mb-4" id="caught-desc">一种常见的淡水鱼</p>
+                    <div class="grid grid-cols-2 gap-2 text-sm mb-4">
+                        <div class="bg-black/20 p-2 rounded">大小: <span id="caught-size" class="text-cyan-300">1</span>级</div>
+                        <div class="bg-black/20 p-2 rounded">价值: <span id="caught-val" class="text-yellow-400">2</span>🐟</div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="keep()" class="flex-1 bg-green-500 hover:bg-green-600 py-2 rounded-lg font-bold transition">保留</button>
+                        <button onclick="sell()" class="flex-1 bg-yellow-500 hover:bg-yellow-600 py-2 rounded-lg font-bold transition">兑换</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="sec-aquarium" class="hidden-section">
+            <div class="glass-panel rounded-3xl p-6 mb-6">
+                <h2 class="text-2xl font-bold mb-4 flex items-center gap-2">
+                    <span>🐠</span> 我的水族馆
+                    <span class="text-sm font-normal opacity-60 ml-auto" id="collection">收集: 0/10</span>
+                </h2>
+                <div class="aquarium-tank rounded-2xl h-64 mb-6 relative border-2 border-white/20" id="tank">
+                    <div class="absolute inset-0 flex items-center justify-center text-white/30 text-lg" id="empty">还没有鱼，快去钓鱼吧！</div>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-3" id="collection-grid"></div>
+            </div>
+            <div id="detail-panel" class="glass-panel rounded-2xl p-6 hidden border border-white/20">
+                <div class="flex items-start gap-4">
+                    <div class="text-6xl bg-white/10 p-4 rounded-2xl" id="det-emoji">🐟</div>
+                    <div class="flex-1">
+                        <h3 class="text-2xl font-bold mb-2 text-cyan-100" id="det-name">--</h3>
+                        <span class="inline-block px-3 py-1 rounded-full text-xs mb-3 font-bold bg-blue-500/30" id="det-type">淡水的</span>
+                        <p class="text-sm opacity-90 mb-4" id="det-desc">--</p>
+                        <div class="grid grid-cols-3 gap-2 text-sm">
+                            <div class="bg-black/20 p-2 rounded text-center"><div class="opacity-60 text-xs">稀有度</div><div id="det-rare" class="font-bold text-cyan-200">--</div></div>
+                            <div class="bg-black/20 p-2 rounded text-center"><div class="opacity-60 text-xs">耗时</div><div id="det-time" class="font-bold text-cyan-200">--</div></div>
+                            <div class="bg-black/20 p-2 rounded text-center"><div class="opacity-60 text-xs">价值</div><div id="det-val" class="font-bold text-yellow-400">--</div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="sec-shop" class="hidden-section">
+            <div class="glass-panel rounded-3xl p-6">
+                <h2 class="text-2xl font-bold mb-6">🏪 鱼类兑换中心</h2>
+                <div class="mb-4 p-4 bg-yellow-500/20 rounded-xl flex justify-between items-center border border-yellow-500/30">
+                    <span>当前拥有:</span>
+                    <span class="text-2xl font-bold text-yellow-400" id="shop-drying">0</span>
+                </div>
+                <div id="inv-list" class="space-y-3">
+                    <div class="text-center opacity-50 py-8">背包是空的</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="sec-rank" class="hidden-section">
+            <div class="glass-panel rounded-3xl p-6">
+                <h2 class="text-2xl font-bold mb-6">🏆 排行榜</h2>
+                <div class="flex gap-2 mb-6">
+                    <button onclick="switchRank('drying')" id="btn-dry" class="flex-1 py-2 rounded-lg bg-yellow-500/30 border border-yellow-500/50 font-bold">小鱼干榜</button>
+                    <button onclick="switchRank('count')" id="btn-count" class="flex-1 py-2 rounded-lg bg-white/10 border border-white/20 font-bold">钓鱼数榜</button>
+                </div>
+                <div id="rank-drying" class="space-y-2"></div>
+                <div id="rank-count" class="space-y-2 hidden"></div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const fishData = {
+            freshwater: [
+                {id:'f1', name:'鲫鱼', emoji:'🐟', size:1, time:2, max:4, val:2, desc:'最常见的淡水鱼，肉质鲜美。', rare:'普通'},
+                {id:'f2', name:'鲤鱼', emoji:'🎏', size:2, time:3, max:5, val:3, desc:'亚洲常见的观赏和食用鱼。', rare:'普通'},
+                {id:'f3', name:'草鱼', emoji:'🐠', size:3, time:4, max:6, val:4, desc:'以水草为生的大型淡水鱼。', rare:'稀有'},
+                {id:'f4', name:'鲈鱼', emoji:'🦈', size:4, time:5, max:8, val:6, desc:'凶猛的掠食性鱼类，肉质细嫩。', rare:'稀有'},
+                {id:'f5', name:'鳜鱼', emoji:'🐡', size:5, time:7, max:10, val:10, desc:'中国名贵淡水鱼，水中熊猫。', rare:'传说'}
+            ],
+            saltwater: [
+                {id:'s1', name:'小丑鱼', emoji:'🤡', size:1, time:2, max:3, val:2, desc:'色彩鲜艳的热带鱼。', rare:'普通'},
+                {id:'s2', name:'热带鱼', emoji:'🐠', size:2, time:3, max:5, val:3, desc:'五彩斑斓的珊瑚礁鱼类。', rare:'普通'},
+                {id:'s3', name:'石斑鱼', emoji:'🐟', size:3, time:5, max:7, val:5, desc:'海底生活的名贵海鱼。', rare:'稀有'},
+                {id:'s4', name:'金枪鱼', emoji:'🐟', size:4, time:6, max:9, val:8, desc:'远洋速游鱼类，寿司食材。', rare:'史诗'},
+                {id:'s5', name:'鲨鱼', emoji:'🦈', size:5, time:8, max:10, val:10, desc:'海洋顶级掠食者。', rare:'传说'}
+            ]
+        };
+
+        let game = {
+            drying: 0,
+            total: 0,
+            water: null,
+            fishing: false,
+            inv: [],
+            history: [],
+            unlocked: new Set(),
+            rank: {drying:[], count:[]}
+        };
+        let current = null;
+
+        function init() {
+            load();
+            setInterval(createBubble, 800);
+            updateUI();
+            renderAqua();
+            renderInv();
+            renderRank();
+            if(game.rank.drying.length===0) mockRank();
+        }
+
+        function createBubble() {
+            const b = document.createElement('div');
+            b.className = 'bubble';
+            const s = Math.random()*20+10;
+            b.style.width=s+'px'; b.style.height=s+'px';
+            b.style.left=Math.random()*100+'vw';
+            document.getElementById('bubbles-container').appendChild(b);
+            setTimeout(()=>b.remove(),4000);
+        }
+
+        function load() {
+            const s = localStorage.getItem('penguinFish');
+            if(s) {
+                const d = JSON.parse(s);
+                game = {...d, unlocked:new Set(d.unlocked||[]), inv:d.inv||[], history:d.history||[]};
+                if(d.last) {
+                    const t = new Date(d.last);
+                    document.getElementById('last-play').textContent = `${t.getMonth()+1}月${t.getDate()}日`;
+                }
+            }
+        }
+
+        function save() {
+            localStorage.setItem('penguinFish', JSON.stringify({
+                ...game, unlocked:Array.from(game.unlocked), last:new Date().toISOString()
+            }));
+        }
+
+        function showTab(t) {
+            document.querySelectorAll('section').forEach(s=>{s.classList.remove('active-section');s.classList.add('hidden-section');});
+            document.getElementById('sec-'+t).classList.remove('hidden-section');
+            document.getElementById('sec-'+t).classList.add('active-section');
+            document.querySelectorAll('[id^="tab-"]').forEach(b=>b.classList.remove('tab-active'));
+            document.getElementById('tab-'+t).classList.add('tab-active');
+            if(t==='aquarium') renderAqua();
+            if(t==='shop') renderInv();
+            if(t==='rank') renderRank();
+        }
+
+        function selectWater(w) {
+            game.water = w;
+            document.getElementById('fresh-water').classList.remove('border-blue-400','border-cyan-400');
+            document.getElementById('salt-water').classList.remove('border-blue-400','border-cyan-400');
+            if(w==='fresh') {
+                document.getElementById('fresh-water').classList.add('border-blue-400');
+                document.getElementById('status').textContent='当前: 淡水区域';
+            } else {
+                document.getElementById('salt-water').classList.add('border-cyan-400');
+                document.getElementById('status').textContent='当前: 海水区域';
+            }
+            document.getElementById('start-btn').classList.remove('hidden');
+            document.getElementById('start-btn').disabled = false;
+            document.getElementById('result').classList.add('hidden');
+        }
+
+        function startFish() {
+            if(game.fishing || !game.water) return;
+            game.fishing = true;
+            document.getElementById('start-btn').classList.add('hidden');
+            document.getElementById('rod-box').classList.remove('hidden');
+            document.getElementById('result').classList.add('hidden');
+            
+            const fishes = fishData[game.water];
+            const fish = fishes[Math.floor(Math.random()*fishes.length)];
+            const actual = (Math.random()*(fish.max-fish.time)+fish.time)*1000;
+            const time = Math.min(actual, 10000);
+            
+            const bar = document.getElementById('progress');
+            const timer = document.getElementById('timer');
+            let p = 0;
+            const step = 100/(time/100);
+            
+            const int = setInterval(()=>{
+                p += step;
+                bar.style.width = Math.min(p,100)+'%';
+                timer.textContent = ((time*(p/100))/1000).toFixed(1)+'秒';
+                if(p>=100) {
+                    clearInterval(int);
+                    complete(fish);
+                }
+            },100);
+            current = fish;
+        }
+
+        function complete(fish) {
+            game.fishing = false;
+            document.getElementById('rod-box').classList.add('hidden');
+            document.getElementById('result').classList.remove('hidden');
+            
+            document.getElementById('caught-emoji').textContent = fish.emoji;
+            document.getElementById('caught-name').textContent = fish.name;
+            document.getElementById('caught-desc').textContent = fish.desc;
+            document.getElementById('caught-size').textContent = fish.size;
+            document.getElementById('caught-val').textContent = fish.val;
+            
+            game.unlocked.add(fish.id);
+            const rec = {...fish, water:game.water, time:new Date().toISOString(), id:Date.now()};
+            game.history.push(rec);
+            game.inv.push(rec);
+            game.total++;
+            
+            updateRank();
+            save();
+            updateUI();
+        }
+
+        function keep() {
+            alert(`${current.name}已放入水族馆！`);
+            document.getElementById('result').classList.add('hidden');
+            document.getElementById('start-btn').classList.remove('hidden');
+            current = null;
+            renderAqua();
+        }
+
+        function sell() {
+            game.drying += current.val;
+            game.inv.pop();
+            alert(`兑换了 ${current.val} 个小鱼干！`);
+            document.getElementById('result').classList.add('hidden');
+            document.getElementById('start-btn').classList.remove('hidden');
+            save();
+            updateUI();
+            current = null;
+        }
+
+        function sellInv(i) {
+            const f = game.inv[i];
+            game.drying += f.val;
+            game.inv.splice(i,1);
+            save();
+            updateUI();
+            renderInv();
+        }
+
+        function updateUI() {
+            document.getElementById('drying-count').textContent = game.drying;
+            document.getElementById('fish-count').textContent = game.inv.length;
+            document.getElementById('shop-drying').textContent = game.drying;
+        }
+
+        function renderAqua() {
+            const grid = document.getElementById('collection-grid');
+            const tank = document.getElementById('tank');
+            const empty = document.getElementById('empty');
+            grid.innerHTML = '';
+            tank.innerHTML = '';
+            tank.appendChild(empty);
+            
+            if(game.history.length===0) {
+                empty.classList.remove('hidden');
+                document.getElementById('collection').textContent='收集: 0/10';
+                return;
+            }
+            empty.classList.add('hidden');
+            
+            const all = [...fishData.freshwater, ...fishData.saltwater];
+            document.getElementById('collection').textContent=`收集: ${game.unlocked.size}/10`;
+            
+            all.forEach(f=>{
+                const ok = game.unlocked.has(f.id);
+                const div = document.createElement('div');
+                div.className = `p-4 rounded-xl border-2 cursor-pointer transition-all ${ok?'bg-white/20 border-white/40':'bg-black/20 border-transparent opacity-50'}`;
+                div.innerHTML = `<div class="text-3xl mb-1">${ok?f.emoji:'❓'}</div><div class="text-xs font-bold">${ok?f.name:'???'}</div><div class="text-[10px] opacity-60">${ok?f.rare:'未解锁'}</div>`;
+                if(ok) {
+                    div.onclick = ()=>showDetail(f);
+                    const swim = document.createElement('div');
+                    swim.className = 'swimming-fish text-4xl absolute cursor-pointer hover:scale-125 transition-transform';
+                    swim.textContent = f.emoji;
+                    swim.style.top = Math.random()*80+10+'%';
+                    swim.style.animationDuration = Math.random()*10+10+'s';
+                    swim.onclick = ()=>showDetail(f);
+                    tank.appendChild(swim);
+                }
+                grid.appendChild(div);
+            });
+        }
+
+        function showDetail(f) {
+            document.getElementById('detail-panel').classList.remove('hidden');
+            document.getElementById('det-emoji').textContent = f.emoji;
+            document.getElementById('det-name').textContent = f.name;
+            document.getElementById('det-type').textContent = fishData.freshwater.includes(f)?'淡水的':'海水的';
+            document.getElementById('det-type').className = `inline-block px-3 py-1 rounded-full text-xs mb-3 font-bold ${fishData.freshwater.includes(f)?'bg-blue-500/30':'bg-cyan-500/30'}`;
+            document.getElementById('det-desc').textContent = f.desc;
+            document.getElementById('det-rare').textContent = f.rare;
+            document.getElementById('det-time').textContent = f.max+'秒';
+            document.getElementById('det-val').textContent = f.val;
+        }
+
+        function renderInv() {
+            const list = document.getElementById('inv-list');
+            list.innerHTML = '';
+            if(game.inv.length===0) {
+                list.innerHTML = '<div class="text-center opacity-50 py-8">背包是空的</div>';
+                return;
+            }
+            game.inv.forEach((f,i)=>{
+                const d = document.createElement('div');
+                d.className = 'flex items-center justify-between bg-white/10 p-3 rounded-lg border border-white/10';
+                d.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl">${f.emoji}</span>
+                        <div><div class="font-bold text-cyan-100">${f.name}</div><div class="text-xs opacity-60">${new Date(f.time).toLocaleDateString()}</div></div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="text-yellow-400 font-bold">${f.val}🐟</span>
+                        <button onclick="sellInv(${i})" class="bg-yellow-500 hover:bg-yellow-600 px-3 py-1 rounded text-sm font-bold">兑换</button>
+                    </div>
+                `;
+                list.appendChild(d);
+            });
+        }
+
+        function updateRank() {
+            const me = '我 🐧';
+            game.rank.drying = game.rank.drying.filter(r=>!r.name.includes('我'));
+            game.rank.drying.push({name:me, score:game.drying, time:Date.now(), isPlayer:true});
+            game.rank.drying.sort((a,b)=>b.score-a.score);
+            game.rank.drying = game.rank.drying.slice(0,10);
+            
+            game.rank.count = game.rank.count.filter(r=>!r.name.includes('我'));
+            game.rank.count.push({name:me, count:game.total, time:Date.now(), isPlayer:true});
+            game.rank.count.sort((a,b)=>b.count-a.count);
+            game.rank.count = game.rank.count.slice(0,10);
+            save();
+        }
+
+        function mockRank() {
+            const names = ['企鹅钓手','冰原渔夫','南极钓王','极地垂钓者','海洋猎人'];
+            const icons = ['🐧','🐻‍❄️','🦭','🐋','🦐'];
+            game.rank.drying = names.map((n,i)=>({name:n+' '+icons[i], score:Math.floor(Math.random()*800)+200, time:Date.now()-Math.random()*86400000})).sort((a,b)=>b.score-a.score);
+            game.rank.count = names.map((n,i)=>({name:n+' '+icons[i], count:Math.floor(Math.random()*100)+30, time:Date.now()-Math.random()*86400000})).sort((a,b)=>b.count-a.count);
+            save();
+        }
+
+        function renderRank() {
+            const dry = document.getElementById('rank-drying');
+            dry.innerHTML = '';
+            game.rank.drying.forEach((r,i)=>{
+                const d = document.createElement('div');
+                d.className = `flex items-center gap-4 p-3 rounded-lg ${r.isPlayer?'bg-yellow-500/20 border border-yellow-500/50':'bg-white/10 border border-white/5'}`;
+                const rank = i<3?['🥇','🥈','🥉'][i]:`<span class="w-6 text-center inline-block text-gray-400">${i+1}</span>`;
+                d.innerHTML = `<div class="text-2xl">${rank}</div><div class="flex-1"><div class="font-bold ${r.isPlayer?'text-yellow-300':'text-white'}">${r.name}</div></div><div class="text-right"><div class="font-bold text-yellow-400">${r.score}</div></div>`;
+                dry.appendChild(d);
+            });
+            
+            const cnt = document.getElementById('rank-count');
+            cnt.innerHTML = '';
+            game.rank.count.forEach((r,i)=>{
+                const d = document.createElement('div');
+                d.className = `flex items-center gap-4 p-3 rounded-lg ${r.isPlayer?'bg-blue-500/20 border border-blue-500/50':'bg-white/10 border border-white/5'}`;
+                const rank = i<3?['🥇','🥈','🥉'][i]:`<span class="w-6 text-center inline-block text-gray-400">${i+1}</span>`;
+                d.innerHTML = `<div class="text-2xl">${rank}</div><div class="flex-1"><div class="font-bold ${r.isPlayer?'text-blue-300':'text-white'}">${r.name}</div></div><div class="text-right"><div class="font-bold text-blue-400">${r.count}</div></div>`;
+                cnt.appendChild(d);
+            });
+        }
+
+        function switchRank(t) {
+            if(t==='drying') {
+                document.getElementById('rank-drying').classList.remove('hidden');
+                document.getElementById('rank-count').classList.add('hidden');
+                document.getElementById('btn-dry').className='flex-1 py-2 rounded-lg bg-yellow-500/30 border border-yellow-500/50 font-bold';
+                document.getElementById('btn-count').className='flex-1 py-2 rounded-lg bg-white/10 border border-white/20 font-bold';
+            } else {
+                document.getElementById('rank-drying').classList.add('hidden');
+                document.getElementById('rank-count').classList.remove('hidden');
+                document.getElementById('btn-dry').className='flex-1 py-2 rounded-lg bg-white/10 border border-white/20 font-bold';
+                document.getElementById('btn-count').className='flex-1 py-2 rounded-lg bg-blue-500/30 border border-blue-500/50 font-bold';
+            }
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
